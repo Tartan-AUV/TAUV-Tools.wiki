@@ -46,6 +46,6 @@ Located at /Volumes/<SSD_NAME> This will be the input directory for video_extrac
 ex: python3 export_images_multiprocessing.py /Volumes/ExtremeSSD/test --output_dir /Volumes/ExtremeSSD/proc
 This makes a folder for each of the collected rosbags containing .png images and .mp4 videos for each of the collected topics (usually darknet detections, depth, and color from front and bottom cameras).
 
-## Make .yaml files
+## Make yaml files
 1 Navigate to `~/VideoLabeling`
 2 Ensure that the `default.yaml` is up to date with all necessary classes
