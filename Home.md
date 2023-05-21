@@ -43,7 +43,57 @@ This assumes that video data has been collected and saved to the Jetson as rosba
 
 Running this script creates a directory for each of the collected rosbags containing a subdirectory of .png images and an .mp4 video for each of the collected rostopics (usually darknet detections, depth, and color from front and bottom cameras). More details on specific prerequisites can be found in the [README.md](https://github.com/Tartan-AUV/TAUV-Tools/tree/main/video_extraction#readme) of the video_extraction directory in TAUV-Tools. Note that the output directory of `video_extraction` will serve as the input directory for `get_yaml_folder` in the next step. 
 
-## Make yaml files
+## Label video footage
+
+### Make yaml files
 1. Navigate to `~/VideoLabeling` in your host machine terminal. 
 2. Ensure that the `data_classes.txt` and `default.yaml` are each up to date with all necessary classes for training (and that they match). 
 3. Run `python3 get_yaml_folder.py <input_dir> <output_dir_mp4> <output_dir_yaml>`. This script takes the output of `video_extraction` and fills two directories: (1) a folder containing each of the .mp4 files located throughout the input directory and (2) a folder containing blank yaml files corresponding to each of these videos.
+...
+
+### Trim videos
+...
+### Annotate bounding boxes
+...
+
+### Correct bounding box tracker
+...
+
+## Update YOLO for training
+...
+
+## Using EC2
+...
+
+### Launching an instance
+...
+
+### Connecting to an instance
+...
+
+### Configuring an instance for training
+...
+
+### Uploading data to an instance for training
+...
+
+## Train the network
+...
+
+## Updating darknet on the submarine
+...
+
+### Update the config file
+...
+
+### Update the weight file
+...
+
+### Update the yaml file
+...
+
+### Update the darknet launch file
+...
+
+
+ 
