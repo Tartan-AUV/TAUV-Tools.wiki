@@ -47,16 +47,38 @@ Running this script creates a directory for each of the collected rosbags contai
 
 ### Make yaml files
 1. Navigate to `~/VideoLabeling` in your host machine terminal. 
-2. Ensure that the `data_classes.txt` and `default.yaml` are each up to date with all necessary classes for training (and that they match). 
-3. Run `python3 get_yaml_folder.py <input_dir> <output_dir_mp4> <output_dir_yaml>`. This script takes the output of `video_extraction` and fills two directories: (1) a folder containing each of the .mp4 files located throughout the input directory and (2) a folder containing blank yaml files corresponding to each of these videos.
-...
+2. Ensure that the `data_classes.txt` and `default.yaml` are each up to date with all necessary classes for training (and that they match). If another data class name must be added, simply add another line with the name to the end of `data_classes.txt` and add the following to the end of `default.yaml`.
+> <data_class_name> <br> &nbsp;&nbsp;&nbsp;&nbsp; - [-1, -1]
+3. Run `python3 get_yaml_folder.py <input_dir> <output_dir_mp4> <output_dir_yaml>`. This script takes the output of `video_extraction` and fills two directories: (1) a folder containing each of the .mp4 files located throughout the input directory (at the location specified by `<output_dir_mp4>`) and (2) a folder containing blank yaml files corresponding to each of these videos (at the location specified by `<output_dir_yaml>`).
+4. Load the folder of of the videos in an .mp4 viewer (VLC works nicely here), and for each video do the following.
+      1.  Open the video's corresponding .yaml file in a text editor. This file will have the same name as the video, just with the .yaml extension. 
+      2. Step through the video. For each interval of time that any object of a data class appears in the frame, make an annotation beneath that data class name on the .yaml file. The default .yaml file has the `[-1, -1]` written beneath each data class name, which indicates that it does not appear at all throughout the video. Overwrite this line for any object that does appear in the video, and leave it for any object that does not. The following is an example .yaml file for a video labeling cats and dogs in which a cat appears twice (from second 1 to second 4 and again from second 6 to second 10) and no dog appears.
+> cat <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; - [1, 4] <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; - [6, 10] <br> dog <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;  - [-1, -1]
+
+At this point, you should have edited each .yaml file according to its corresponding video, and you're ready to trim the videos such that each interval is accounted for. Note that the `<output_dir_mp4>` directory containing .mp4 videos and the `<output_dir_yaml>` directory containing the updated .yaml files will be used as input to `trim_all` in the next step. 
 
 ### Trim videos
-...
+1. Navigate to `~/VideoLabeling` in your host machine terminal. 
+2. Run `python3 trim_all.py <yaml_dir> <mp4_dir> <output_dir>`. `<mp4_dir>` should be the folder of all videos output by `get_yaml_folder`, and `<yaml_dir>` should be the path to the folder containing the .yaml files you've updated in the last step. 
+
+This script will take each of the intervals indicated in each .yaml file and create trimmed videos in which a set of objects is present the entire time. Note that the output directory of this step will be the input to `find_all_bb` in the next. 
+
 ### Annotate bounding boxes
-...
+1. Navigate to `~/VideoLabeling` in your host machine terminal. 
+2. Open `find_bb.py` in a text editor. Ensure that, from line 160 onward, each of the data classes accounted for in `data_classes.txt` has a corresponding key assigned for its identification. If you must add a key to another data class, avoid the keys `n` and `q`, as these have different key bindings. Add the following to the end of the file and before the `else:` statement.
+> elif chr(key) == <unused_char> <br> &nbsp;&nbsp;&nbsp;&nbsp; current_class = <data_class_name>
+3. Run `python3 find_bb.py -h` to see the directions for labeling the first set of bounding boxes for each trimmed video. Familiarize yourself with the commands. You can practice placing bounding boxes on a singular video by running `python3 find_bb.py <path_to_video>`.
+4. Run `python3 find_all_bb.py <trimmed_videos_dir>`. The path `<trimmed_videos_dir>` should be the output directory of `trim_all` from the prior step that contains each of the trimmed videos. This script will call `find_bb` for each of the videos in the input directory, automatically loading each frame that you must manually annotate. 
+
+This script will create a `_rects.txt` file that corresponds to the bounding boxes of each trimmed video, adding it to `<trimmed_videos_dir>`. These are necessary for input to `track_all` in the next step. 
+
+When running `find_all_bb`, once you hit `q` to save a specific set of boxes, you can't adjust them. If you notice you've made a mistake, take note of the name of the incorrectly labeled video. You can go back and overwrite the incorrect `_rects.txt` file by running `python3 find_bb.py <path_to_video>`.
 
 ### Correct bounding box tracker
+1. Navigate to `~/VideoLabeling` in your host machine terminal. 
+2. Run `python3 tracking.py -h` to see ... 
+
+### Convert to YOLO notation
 ...
 
 ## Update YOLO for training
